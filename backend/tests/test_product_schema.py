@@ -2,6 +2,9 @@
 from decimal import Decimal
 
 from app.schemas.product import ProductCreate
+import pytest
+
+
 
 
 def test_valid_product():
@@ -13,20 +16,28 @@ def test_valid_product():
         selling_price=Decimal("01.99")
     )
 
-    print(product.model_dump())
+    assert product.name == "Coca Cola"
+    assert product.sku == "CC-001"
+    assert product.purchase_price == Decimal("01.00")
 
-
-def test_invalid_product():
-    try:
+def test_product_name_cannot_be_empty():
+    with pytest.raises(ValueError):
         ProductCreate(
-            name="",
-            purchase_price=Decimal("-100.00")
+            name=""
         )
-    except ValueError as error:
-        print("Validation failed successfully!")
-        print(error)
 
+def test_product_price_cannot_be_negative():
+    with pytest.raises(ValueError):
+        ProductCreate(
+            name="Coca Cola",
+            purchase_price=Decimal("-1.00")
+        )
+def test_product_can_have_optional_fields():
 
-if __name__ == "__main__":
-    test_valid_product()
-    test_invalid_product()
+    product = ProductCreate(
+        name="Wireless Mouse"
+    )
+    assert product.sku is None
+    assert product.barcode is None
+    assert product.purchase_price is None
+    assert product.selling_price is None
