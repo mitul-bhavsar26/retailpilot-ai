@@ -46,12 +46,18 @@ def record_inventory_movement(
     product_id: UUID,
     movement_type: str,
     quantity_change: Decimal,
-    created_by: UUID
+    created_by: UUID,
+    adjustment_reason: str | None
 ) -> tuple[Inventory, InventoryMovement]:
 
     try:
         if movement_type not in ALLOWED_MOVEMENT_TYPES:
             raise ValueError("Invalid inventory movement type")
+
+        if movement_type == "ADJUSTMENT" and (
+                adjustment_reason is None or not adjustment_reason.strip()
+        ):
+            raise ValueError("Adjustment reason is required")
 
         if quantity_change == 0:
             raise ValueError("Quantity change cannot be zero")
@@ -95,7 +101,8 @@ def record_inventory_movement(
             product_id,
             movement_type,
             quantity_change,
-            created_by
+            created_by,
+            adjustment_reason
         )
 
         db.commit()

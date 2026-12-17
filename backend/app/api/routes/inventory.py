@@ -64,7 +64,8 @@ def create_inventory_movement_endpoint(
             product_id=movement_data.product_id,
             movement_type=movement_data.movement_type,
             quantity_change=movement_data.quantity_change,
-            created_by=movement_data.created_by
+            created_by=movement_data.created_by,
+            adjustment_reason=movement_data.adjustment_reason
         )
 
         return {

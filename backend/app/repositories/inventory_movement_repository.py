@@ -14,7 +14,8 @@ def create_inventory_movement(
     product_id: uuid.UUID,
     movement_type: str,
     quantity_change: Decimal,
-    created_by: uuid.UUID
+    created_by: uuid.UUID,
+    adjustment_reason: str | None
 ) -> InventoryMovement:
 
     new_movement = InventoryMovement(
@@ -22,7 +23,9 @@ def create_inventory_movement(
         product_id=product_id,
         movement_type=movement_type,
         quantity_change=quantity_change,
-        created_by=created_by
+        created_by=created_by,
+        adjustment_reason=adjustment_reason
+
     )
 
     db.add(new_movement)
@@ -43,7 +46,7 @@ def get_inventory_movements(
             InventoryMovement.store_id == store_id,
             InventoryMovement.product_id == product_id
         )
-        .order_by(InventoryMovement.id)
+        .order_by(InventoryMovement.created_at.desc())
     )
 
     result = db.scalars(statement).all()
@@ -59,7 +62,7 @@ def get_inventory_movements_by_store(
     statement = (
         select(InventoryMovement)
         .where(InventoryMovement.store_id == store_id)
-        .order_by(InventoryMovement.id)
+        .order_by(InventoryMovement.created_at.desc())
     )
 
     result = db.scalars(statement).all()

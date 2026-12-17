@@ -1,11 +1,12 @@
 import uuid
 from decimal import Decimal
 
-from sqlalchemy import Numeric, String, text
+from sqlalchemy import Numeric, String, text, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+from datetime import datetime
 
 
 class InventoryMovement(Base):
@@ -41,4 +42,15 @@ class InventoryMovement(Base):
     created_by: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         nullable=False
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    adjustment_reason: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
     )
